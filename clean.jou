@@ -1,0 +1,29 @@
+/file/set-tui-version "24.1"
+
+; ===== INITIALIZE WORKFLOW =====
+(%py-exec "workflow.InitializeWorkflow(WorkflowType='Watertight Geometry')")
+
+; ===== IMPORT GEOMETRY =====
+(%py-exec "workflow.TaskObject['Import Geometry'].Arguments.set_state({r'FileName': r'%GEOM%', r'LengthUnit': r'm'})")
+(%py-exec "workflow.TaskObject['Import Geometry'].Execute()")
+
+; ===== SURFACE MESH =====
+(%py-exec "workflow.TaskObject['Add Local Sizing'].AddChildAndUpdate(DeferUpdate=False)")
+(%py-exec "workflow.TaskObject['Generate the Surface Mesh'].Execute()")
+
+; ===== DESCRIBE GEOMETRY =====
+(%py-exec "workflow.TaskObject['Describe Geometry'].Arguments.set_state({r'NonConformal': r'No', r'SetupType': r'The geometry consists of only fluid regions with no voids'})")
+(%py-exec "workflow.TaskObject['Describe Geometry'].Execute()")
+
+; ===== REGIONS =====
+(%py-exec "workflow.TaskObject['Update Boundaries'].Execute()")
+(%py-exec "workflow.TaskObject['Update Regions'].Execute()")
+
+; ===== VOLUME MESH =====
+(%py-exec "workflow.TaskObject['Generate the Volume Mesh'].Arguments.set_state({r'VolumeFill': r'polyhedra'})")
+(%py-exec "workflow.TaskObject['Generate the Volume Mesh'].Execute()")
+
+; ===== WRITE MESH =====
+/file/write-mesh "%OUT%"
+
+exit yes
